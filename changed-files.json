@@ -1,0 +1,13 @@
+[
+  "src/index.css",
+  "src/components/desk/Verbatim.tsx",
+  "src/components/desk/model.ts",
+  "src/components/desk/EvidencePanel.tsx",
+  "src/components/desk/RequirementQuote.tsx",
+  "src/components/desk/SourceCompare.tsx",
+  "src/lib/requirementEvidence.ts",
+  "src/pages/SalesWorkbench.tsx",
+  "src/pages/ReviewDesk.tsx",
+  "src/equipment/binding.ts",
+  "src/equipment/DroneDockArt.tsx"
+]

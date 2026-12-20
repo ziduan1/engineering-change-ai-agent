@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+.venv*/
+venv/
+ENV/
+
+# Runtime and local data
+.env
+backend/storage/*.db
+backend/storage/*.db-*
+backend/storage/uploads/
+logs/
+projects/
+backup/
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+.vite/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Archives and generated office exports
+*.zip
+*.7z
+*.rar
+*.pptx
+*.bak
+
+# Source staging duplicate, published screenshots live under docs/screenshots/
+/screenshots/

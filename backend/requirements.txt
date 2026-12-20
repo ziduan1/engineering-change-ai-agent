@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pydantic
+python-multipart
+python-dotenv
+httpx
+pypdf
+python-docx
+pytest
+python-pptx
+openpyxl
+
