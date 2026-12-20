@@ -1,6 +1,7 @@
 export type DecisionStatus = 'pending' | 'approved' | 'rejected'
 export type DocumentStatus = 'active' | 'archived'
 export type EngineMode = 'llm' | 'local_engine'
+export type PresalesIntent = 'product_inquiry' | 'requirement_gathering' | 'requirement_change' | 'match_evaluation' | 'general'
 
 export const enumLabels: Record<string, string> = {
   conflict: '设计冲突',
@@ -18,6 +19,12 @@ export const enumLabels: Record<string, string> = {
   rejected: '已驳回',
   local_engine: '本地通用引擎',
   llm: 'LLM 智能引擎',
+  product_catalog: '企业产品库',
+  product_inquiry: '产品咨询',
+  requirement_gathering: '需求采集',
+  requirement_change: '需求变更',
+  match_evaluation: '匹配评估',
+  general: '一般咨询',
 }
 
 export function formatEnumLabel(value: string | undefined): string {
@@ -274,4 +281,129 @@ export interface ChecklistResult {
   project_id: number
   count: number
   items: ChecklistItem[]
+}
+
+export interface CatalogProduct {
+  model_code: string
+  name: string
+  summary: string
+  specs: Record<string, string>
+  source_document_id?: number
+  source_filename: string
+  source_section: string
+  raw_excerpt?: string
+}
+
+export interface MatchCoveredItem {
+  spec_key: string
+  label: string
+  customer_value: string
+  standard_value: string
+  note: string
+}
+
+export interface MatchCustomGap {
+  spec_key: string
+  label: string
+  customer_value: string
+  standard_value: string
+  gap_summary: string
+  involved_departments: string[]
+  risk_note: string
+}
+
+export interface ProductMatchCandidate {
+  model_code: string
+  name: string
+  match_score: number
+  match_level: string
+  summary: string
+  source_filename: string
+  source_section: string
+}
+
+export interface ProductMatchBest extends ProductMatchCandidate {}
+
+export interface ProductMatch {
+  catalog_count: number
+  best_match: ProductMatchBest | null
+  covered_items: MatchCoveredItem[]
+  custom_gaps: MatchCustomGap[]
+  candidates: ProductMatchCandidate[]
+  excluded_archived_docs?: ProductCatalogArchivedDocument[]
+  ai_disclaimer: string
+}
+
+export interface ProductCatalogArchivedDocument {
+  id: number
+  filename: string
+  doc_type: string
+  version_label?: string
+  status?: DocumentStatus
+}
+
+export interface PresalesMessage {
+  id: number
+  session_id?: number
+  project_id?: number
+  role: 'user' | 'assistant'
+  content: string
+  intent: PresalesIntent
+  extracted_updates?: Record<string, string>
+  citations?: Array<Record<string, string>>
+  suggested_replies?: string[]
+  updated_specs?: Record<string, { old_value: string; new_value: string }>
+  engine_mode: EngineMode
+  created_at?: string
+}
+
+export interface PresalesSession {
+  id: number
+  project_id: number
+  title: string
+  collected_specs: Record<string, string>
+  product_match: ProductMatch
+  status: 'active' | 'published'
+  published_version_id?: number | null
+  created_at: string
+  updated_at: string
+  messages?: PresalesMessage[]
+  missing_slots?: string[]
+  welcome?: string
+  welcome_message?: string
+  suggested_replies?: string[]
+  engine_mode?: EngineMode
+  ai_disclaimer?: string
+}
+
+export interface PresalesChatMessage {
+  id: number
+  content: string
+  intent: PresalesIntent
+  extracted_updates?: Record<string, string>
+  citations?: Array<Record<string, string>>
+  suggested_replies?: string[]
+  updated_specs?: Record<string, { old_value: string; new_value: string }>
+  ai_disclaimer?: string
+}
+
+export interface PresalesChatResult {
+  user_message: PresalesChatMessage
+  assistant_message: PresalesChatMessage
+  assistant_reply?: string
+  reply?: string
+  collected_specs: Record<string, string>
+  updated_specs?: Record<string, { old_value: string; new_value: string }>
+  missing_slots: string[]
+  product_match: ProductMatch
+  engine_mode: EngineMode
+  ai_disclaimer: string
+}
+
+export interface PresalesPublishResult {
+  version: RequirementVersion
+  diffs: ChangeDiff[]
+  document: DocumentRecord
+  product_match: ProductMatch
+  ai_disclaimer?: string
 }

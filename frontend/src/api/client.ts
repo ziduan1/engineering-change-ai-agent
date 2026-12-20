@@ -16,6 +16,11 @@ import type {
   RequirementExtractResult,
   RequirementVersion,
   DecisionStatus,
+  CatalogProduct,
+  ProductMatch,
+  PresalesSession,
+  PresalesChatResult,
+  PresalesPublishResult,
 } from '../types'
 
 export interface UploadOptions {
@@ -60,6 +65,14 @@ export interface ApiClient {
   updateChecklist(itemId: number, payload: { checked: boolean; checked_by?: string; note?: string }): Promise<ChecklistItem>
   decideRisk(riskId: number, payload: DecisionPayload): Promise<DeliveryRisk>
   exportDelivery(projectId: number, format: 'markdown' | 'json'): Promise<Blob>
+  listCatalogProducts(projectId?: number): Promise<{ project_id: number; products: CatalogProduct[]; items?: CatalogProduct[]; catalog_count: number; excluded_archived_docs: Array<{ id: number; filename: string; doc_type: string; version_label?: string; status?: 'active' | 'archived' }>; ai_disclaimer: string }>
+  listPresalesProducts(projectId?: number): Promise<{ project_id: number; products: CatalogProduct[]; items?: CatalogProduct[]; catalog_count: number; excluded_archived_docs: Array<{ id: number; filename: string; doc_type: string; version_label?: string; status?: 'active' | 'archived' }>; ai_disclaimer: string }>
+  createPresalesSession(payload: { project_id: number; title?: string }): Promise<PresalesSession>
+  listPresalesSessions(projectId?: number): Promise<PresalesSession[]>
+  getPresalesSession(sessionId: number, projectId?: number): Promise<PresalesSession>
+  chatPresales(sessionId: number, message: string): Promise<PresalesChatResult>
+  updatePresalesSpecs(sessionId: number, payload: { specs?: Record<string, string | null>; updates?: Record<string, string | null>; remove?: string[] }): Promise<Pick<PresalesSession, 'collected_specs' | 'missing_slots' | 'product_match'> & { ai_disclaimer?: string }>
+  publishPresalesSession(sessionId: number, payload?: { reviewer_role?: string; comment?: string; version_label?: string }): Promise<PresalesPublishResult>
 }
 
 async function parseError(response: Response): Promise<never> {
@@ -147,6 +160,14 @@ export const api: ApiClient = {
     const body = await response.json()
     return new Blob([JSON.stringify(body, null, 2)], { type: 'application/json' })
   },
+  listCatalogProducts: (projectId = 1) => request(`/api/presales/products?project_id=${projectId}`),
+  listPresalesProducts: (projectId = 1) => request(`/api/presales/products?project_id=${projectId}`),
+  createPresalesSession: (payload) => request('/api/presales/sessions', json(payload)),
+  listPresalesSessions: (projectId = 1) => request(`/api/presales/sessions?project_id=${projectId}`),
+  getPresalesSession: (sessionId, projectId) => request(`/api/presales/sessions/${sessionId}${projectId === undefined ? '' : `?project_id=${projectId}`}`),
+  chatPresales: (sessionId, message) => request(`/api/presales/sessions/${sessionId}/chat`, json({ message })),
+  updatePresalesSpecs: (sessionId, payload) => request(`/api/presales/sessions/${sessionId}/specs`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
+  publishPresalesSession: (sessionId, payload = {}) => request(`/api/presales/sessions/${sessionId}/publish`, json(payload)),
 }
 
 /**
@@ -170,6 +191,14 @@ export const apiClient = {
   getChecklist: (projectId: number) => api.listChecklist(projectId),
   generateChecklist: (payload: { project_id: number; regenerate?: boolean }) =>
     api.generateChecklist(payload.project_id, payload.regenerate),
+  getCatalogProducts: (projectId?: number) => api.listCatalogProducts(projectId),
+  listPresalesProducts: (projectId?: number) => api.listPresalesProducts(projectId),
+  createPresalesSession: (payload: { project_id: number; title?: string }) => api.createPresalesSession(payload),
+  getPresalesSessions: (projectId?: number) => api.listPresalesSessions(projectId),
+  getPresalesSession: (sessionId: number, projectId?: number) => api.getPresalesSession(sessionId, projectId),
+  chatPresales: (sessionId: number, message: string) => api.chatPresales(sessionId, message),
+  updatePresalesSpecs: (sessionId: number, payload: { specs?: Record<string, string | null>; updates?: Record<string, string | null>; remove?: string[] }) => api.updatePresalesSpecs(sessionId, payload),
+  publishPresalesSession: (sessionId: number, payload?: { reviewer_role?: string; comment?: string; version_label?: string }) => api.publishPresalesSession(sessionId, payload),
 }
 
 export { request }
